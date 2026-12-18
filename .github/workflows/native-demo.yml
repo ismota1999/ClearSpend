@@ -1,0 +1,45 @@
+name: Record native ClearSpend walkthrough
+on:
+  push:
+    branches: [demo/native-android-capture]
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Prepare disposable Android phone
+        run: |
+          set -eu
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          sdkmanager "platforms;android-37" "system-images;android-34;google_apis;x86_64" "emulator" "platform-tools"
+          echo no | avdmanager create avd --name Demo --package "system-images;android-34;google_apis;x86_64" --device pixel_6
+          emulator @Demo -no-window -gpu swiftshader_indirect -no-audio -no-snapshot -no-boot-anim -camera-back none > /tmp/avd.log 2>&1 &
+          timeout 200 adb wait-for-device
+          timeout 240 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
+          adb shell input keyevent 82
+          adb shell settings put secure show_ime_with_hard_keyboard 0
+          adb shell wm density 380
+          adb shell mkdir -p /sdcard/Movies
+          adb shell settings put system show_touches 1
+          adb logcat -c
+          sh gradlew --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.clearspend.PortfolioCaptureTest
+          video=$(adb logcat -d -s ClearSpendCapture:I | grep -oE '/sdcard/Movies/ClearSpend-[0-9]+\.mp4' | tail -1)
+          test -n "$video"
+          adb pull "$video" ClearSpend-Android.mp4
+          test -s ClearSpend-Android.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClearSpend-Android
+          path: ClearSpend-Android.mp4
+          retention-days: 1
+          if-no-files-found: error
