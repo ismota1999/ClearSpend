@@ -37,6 +37,7 @@ jobs:
           emulator -avd "$name" -no-window -gpu swiftshader -no-audio -no-snapshot -no-boot-anim -camera-back none > /tmp/avd.log 2>&1 &
           timeout 45 adb wait-for-device || { tail -60 /tmp/avd.log; exit 1; }
           timeout 240 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
+          adb shell settings put global hide_error_dialogs 1
           adb shell input keyevent 82
           adb shell settings put secure show_ime_with_hard_keyboard 0
           adb shell wm density 380
@@ -45,6 +46,10 @@ jobs:
           adb logcat -c
           adb install -t app/build/outputs/apk/debug/app-debug.apk
           adb install -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          adb shell am start -W -n com.example.clearspend/.MainActivity
+          sleep 6
+          adb shell am force-stop com.google.android.apps.nexuslauncher
+          adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true
           adb shell am instrument -w -e class com.example.clearspend.PortfolioCaptureTest com.example.clearspend.test/androidx.test.runner.AndroidJUnitRunner | tee /tmp/result.txt
           adb logcat -d -s ClearSpendCapture:I AndroidRuntime:E | tail -40
           video=$(adb shell 'ls /sdcard/Movies/ClearSpend-*.mp4' | tr -d '\r' | head -1)
