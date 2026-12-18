@@ -23,7 +23,7 @@ class PortfolioCaptureTest {
         waitFor("€60 left")
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
         val path = "/sdcard/Movies/ClearSpend-" + System.currentTimeMillis() + ".mp4"
-        val pipe = automation.executeShellCommand("screenrecord --bit-rate 6500000 --time-limit 30 $path")
+        val pipe = automation.executeShellCommand("screenrecord --bit-rate 6500000 --time-limit 40 $path")
         try {
             Thread.sleep(2400)
             ui.onNodeWithText("＋  Add expense").performClick()

@@ -52,6 +52,8 @@ jobs:
           adb pull "$video" ClearSpend-Android.mp4
           test -s ClearSpend-Android.mp4
           grep -q 'OK (1 test)' /tmp/result.txt
+          adb shell am instrument -w -e class com.example.clearspend.ClearSpendFlowTest com.example.clearspend.test/androidx.test.runner.AndroidJUnitRunner | tee /tmp/regression.txt
+          grep -q 'OK (2 tests)' /tmp/regression.txt
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('ClearSpend-Android.mp4') != ''
         with:
