@@ -21,10 +21,20 @@ jobs:
           set -eu
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
-          sdkmanager "platforms;android-37" "system-images;android-34;google_apis;x86_64" "emulator" "platform-tools"
+          ls "$ANDROID_HOME/platforms/"
+          if [ ! -f "$ANDROID_HOME/platforms/android-37/android.jar" ] && [ ! -f "$ANDROID_HOME/platforms/android-37.0/android.jar" ]; then
+            if sdkmanager --list | grep -Eq '^ *platforms;android-37\.0 +\|'; then
+              sdkmanager 'platforms;android-37.0'
+            else
+              sdkmanager 'platforms;android-36'
+              sed -i -e 's/release(37)/release(36)/' -e 's/targetSdk = 37/targetSdk = 36/' app/build.gradle.kts
+            fi
+          fi
+          sdkmanager "system-images;android-34;google_apis;x86_64"
+          sh gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest
           echo no | avdmanager create avd --name Demo --package "system-images;android-34;google_apis;x86_64" --device pixel_6
-          emulator @Demo -no-window -gpu swiftshader_indirect -no-audio -no-snapshot -no-boot-anim -camera-back none > /tmp/avd.log 2>&1 &
-          timeout 200 adb wait-for-device
+          emulator @Demo -no-window -gpu swiftshader -no-audio -no-snapshot -no-boot-anim -camera-back none > /tmp/avd.log 2>&1 &
+          timeout 140 adb wait-for-device || { tail -60 /tmp/avd.log; exit 1; }
           timeout 240 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
           adb shell input keyevent 82
           adb shell settings put secure show_ime_with_hard_keyboard 0
