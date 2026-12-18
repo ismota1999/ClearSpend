@@ -1,17 +1,13 @@
 package com.example.clearspend
 
+import android.app.Application
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 
-
-val dashboardViewModelFactory: ViewModelProvider.Factory =
-    viewModelFactory {
-        initializer {
-            val transactionRepository = TransactionRepository()
-
-            val dashboardViewModel = DashboardViewModel(transactionRepository)
-
-            return@initializer dashboardViewModel
-        }
+class DashboardViewModelFactory(private val application: Application) : ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        require(modelClass.isAssignableFrom(DashboardViewModel::class.java))
+        return DashboardViewModel(TransactionRepository(PreferencesFinanceStore(application))) as T
     }
+}

@@ -1,8 +1,11 @@
 package com.example.clearspend
 
-class TransactionRepository {
+import java.time.LocalDate
 
-    fun getTransactions() : List<TransactionUiModel> {
-        return sampleTransactions
-    }
+class TransactionRepository(
+    private val store: FinanceStore = InMemoryFinanceStore(),
+    private val today: () -> LocalDate = { LocalDate.now() }
+) {
+    fun load(): FinanceSnapshot = store.load() ?: FinanceRules.initial(today()).also(store::save)
+    fun save(snapshot: FinanceSnapshot) = store.save(snapshot)
 }
