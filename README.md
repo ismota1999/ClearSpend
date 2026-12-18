@@ -4,11 +4,11 @@ ClearSpend is an offline budgeting app built with **Kotlin and Jetpack Compose**
 
 ![ClearSpend design concept showing a record purchase, recent transactions and a monthly music budget](docs/portfolio/ClearSpend.png)
 
-[Watch the prototype demo (MP4)](docs/portfolio/ClearSpend-Demo.mp4?raw=true) · [Read the case study (PDF)](docs/portfolio/ClearSpend.pdf) · [Run the Android app](#run-the-android-app)
+[Watch the 25-second Android demo (MP4)](docs/portfolio/ClearSpend-Demo.mp4?raw=true) · [Read the case study (PDF)](docs/portfolio/ClearSpend.pdf) · [Run the Android app](#run-the-android-app)
 
 ## Try the music budget
 
-A fresh installation starts with a €120 monthly music budget and €60 already spent. Tap **Add expense**, enter a €35 vinyl record, keep **Music** as the category and save. The dashboard now shows **€25 left**.
+A fresh installation starts with a €120 monthly music budget and €60 already spent. Tap **Add expense**, enter a €35 vinyl record, keep **Music** as the category and save. The dashboard now shows **€25 left**. In the video, tapping **Undo** restores the original €60. To try the over-budget warning instead, edit the saved purchase before undoing it.
 
 | Action | Music spending | Budget status | Account balance |
 | --- | ---: | ---: | ---: |
@@ -21,7 +21,7 @@ Open **Music budget** to see this month's purchases or change the limit. Use **S
 
 ![Earlier web prototype showing €95 spent and €25 remaining after a €35 record purchase](docs/portfolio/ClearSpend-Details.png)
 
-The artwork and video show the original design and web prototype. The Android app implements the budgeting flow natively in Compose.
+The video uses a screen recording from a [Compose UI test](https://github.com/ismota1999/ClearSpend/blob/d9644f1c1046a9b4872f22013dda835c1ff1f9ea/app/src/androidTest/java/com/example/clearspend/PortfolioCaptureTest.kt) running the native app on an Android 14 emulator with sample data. The images show the original design concept and web prototype.
 
 ## How it works
 

@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -291,7 +292,7 @@ private fun BudgetDetail(state: DashboardUiState, category: ExpenseCategory, onE
 /** Native vector interpretation of the record in the README, not a copied screenshot. */
 @Composable
 private fun RecordArtwork() {
-    Canvas(Modifier.fillMaxWidth().height(156.dp)) {
+    Canvas(Modifier.fillMaxWidth().height(156.dp).clipToBounds()) {
         drawRect(Brush.linearGradient(listOf(ForestDeep, Color(0xFF2D7054))))
         val c = Offset(size.width * .73f, size.height * .57f)
         val r = size.height * .74f
